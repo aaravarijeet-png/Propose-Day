@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Propose Day — From Arijeet</title>
+  <style>
+    :root{
+      --bg-dark:#0b0c10;
+      --accent:#ff4d6d;
+      --soft:#f7e9f0;
+      --muted:#bdb7c6;
+      --card:#111217;
+      --glass: rgba(255,255,255,0.04);
+    }
+    html,body{height:100%;margin:0;font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    body{
+      background: linear-gradient(180deg,#0b0c10 0%, #1b1020 100%);
+      color:var(--soft);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      box-sizing:border-box;
+    }
+
+    /* App container */
+    .app {
+      width:100%;
+      max-width:920px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:18px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+      overflow:hidden;
+    }
+
+    /* Common page layout */
+    .page {
+      min-height:520px;
+      padding:36px;
+      box-sizing:border-box;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      position:relative;
+    }
+    .page.active { display:flex; flex-direction:column; }
+
+    h1 {
+      margin:0;
+      font-size:34px;
+      letter-spacing:0.6px;
+      color:var(--soft);
+      text-shadow: 0 6px 18px rgba(255,77,109,0.08);
+    }
+    p.lead {
+      margin:12px 0 22px 0;
+      color:var(--muted);
+      font-size:15px;
+    }
+
+    /* Opening image */
+    .opening-image {
+      width:320px;
+      max-width:86%;
+      border-radius:12px;
+      margin:18px auto;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6), 0 0 18px rgba(255,77,109,0.06) inset;
+      border: 2px solid rgba(255,255,255,0.03);
+      transition: transform .6s ease;
+    }
+    .opening-image:hover { transform: translateY(-6px) scale(1.01); }
+
+    /* Button */
+    .cta {
+      margin-top:18px;
+      background: linear-gradient(90deg,var(--accent), #ff7aa0);
+      color:white;
+      border:none;
+      padding:12px 20px;
+      border-radius:999px;
+      font-size:16px;
+      cursor:pointer;
+      box-shadow: 0 8px 30px rgba(255,77,109,0.12);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .cta:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(255,77,109,0.18); }
+
+    /* Loading */
+    .loader-wrap { width:80%; max-width:640px; margin: 10px auto 0; }
+    .loader-text { font-size:18px; color:var(--soft); margin-bottom:12px; }
+    .progress {
+      height:18px;
+      background: rgba(255,255,255,0.04);
+      border-radius:999px;
+      overflow:hidden;
+      position:relative;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .progress > .bar {
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg,#ff7aa0,var(--accent));
+      transition: width 0.2s linear;
+      box-shadow: 0 6px 18px rgba(255,77,109,0.12);
+    }
+    .progress .sparkle {
+      position:absolute;
+      right:8px;
+      top:-10px;
+      font-size:20px;
+      opacity:0.9;
+      transform:translateY(-6px);
+      animation: floaty 2.6s infinite ease-in-out;
+    }
+    @keyframes floaty {
+      0%{ transform: translateY(-6px) rotate(-6deg); opacity:0.9 }
+      50%{ transform: translateY(2px) rotate(6deg); opacity:1 }
+      100%{ transform: translateY(-6px) rotate(-6deg); opacity:0.9 }
+    }
+
+    /* Questions */
+    .question-card {
+      width:86%;
+      max-width:760px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px;
+      padding:28px;
+      box-sizing:border-box;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+      border:1px solid rgba(255,255,255,0.03);
+      margin: 12px auto;
+    }
+    .question-text { font-size:20px; color:var(--soft); margin-bottom:18px; min-height:56px; }
+    .q-image { width:86px; height:86px; border-radius:12px; object-fit:cover; margin-bottom:12px; display:block; margin-left:auto; margin-right:auto; }
+
+    .answers {
+      display:flex;
+      gap:18px;
+      justify-content:center;
+      align-items:center;
+      margin-top:6px;
+    }
+    .btn-yes, .btn-no {
+      padding:12px 20px;
+      border-radius:999px;
+      border:none;
+      font-weight:600;
+      cursor:pointer;
+      font-size:15px;
+      min-width:120px;
+    }
+    .btn-yes {
+      background: linear-gradient(90deg,#7ef0c7,#4dd6a6);
+      color:#052b1f;
+      box-shadow: 0 10px 30px rgba(77,214,166,0.12);
+    }
+    .btn-no {
+      background: linear-gradient(90deg,#ffd1d9,#ff9fb3);
+      color:#3b0011;
+      box-shadow: 0 10px 30px rgba(255,77,109,0.08);
+      position:relative;
+    }
+
+    /* Scenario page */
+    .scenario {
+      width:86%;
+      max-width:760px;
+      margin:12px auto;
+      text-align:left;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:22px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .scenario p { margin:0 0 12px 0; color:var(--soft); font-size:16px; line-height:1.5; }
+    textarea#response {
+      width:100%;
+      min-height:140px;
+      resize:vertical;
+      padding:12px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.04);
+      background: rgba(255,255,255,0.02);
+      color:var(--soft);
+      font-size:15px;
+      box-sizing:border-box;
+    }
+    .submit-row { display:flex; gap:12px; align-items:center; justify-content:flex-end; margin-top:12px; }
+
+    /* Final screen */
+    .final {
+      padding:36px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+    }
+    .final h2 { font-size:28px; margin:0; color:#fff; text-shadow: 0 8px 30px rgba(255,77,109,0.12); }
+    .final p { color:var(--soft); max-width:760px; font-size:16px; line-height:1.5; }
+
+    /* small helpers */
+    .muted { color:var(--muted); font-size:13px; margin-top:8px; }
+    .hidden { display:none !important; }
+
+    /* responsive */
+    @media (max-width:640px){
+      h1{ font-size:26px; }
+      .question-text{ font-size:18px; }
+      .opening-image{ width:92%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="main" aria-live="polite">
+
+    <!-- PAGE 1: Opening Wish -->
+    <section id="page-wish" class="page active" aria-label="Opening Wish">
+      <h1 id="wishTitle">HAPPY PROPOSE DAY MY BABE 💖</h1>
+      <p class="lead">…made with love by Arijeet 💕</p>
+
+      <!-- User-provided image placed below the wish -->
+      <!-- Replace the src value if needed; the uploaded image filename is used here -->
+      <img id="openingImage" class="opening-image" src="MoURM7PxC6Yy5e86awExT.jpeg" alt="Opening image">
+
+      <button id="startBtn" class="cta" aria-label="Open the surprise">Click here for some stuffs made by Arijeet 😉</button>
+    </section>
+
+    <!-- PAGE 2: Loading Screen -->
+    <section id="page-loading" class="page" aria-label="Loading">
+      <div class="loader-wrap">
+        <div class="loader-text" id="loaderText">Loading Something For You babe 😉</div>
+        <div class="progress" aria-hidden="true">
+          <div class="bar" id="progressBar"></div>
+          <div class="sparkle">💗</div>
+        </div>
+        <div class="muted" style="text-align:center;margin-top:12px;">Arijeet is preparing a little surprise…</div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: Flirty Questions -->
+    <section id="page-questions" class="page" aria-label="Flirty Questions">
+      <div class="question-card" id="questionCard">
+        <img id="qIcon" class="q-image" src="" alt="" style="display:none;">
+        <div class="question-text" id="questionText"></div>
+        <div class="answers">
+          <button id="yesBtn" class="btn-yes" aria-label="Yes">YES</button>
+          <button id="noBtn" class="btn-no" aria-label="No">NO</button>
+        </div>
+        <div class="muted" id="tryMsg" style="opacity:0; transition:opacity .3s ease; margin-top:12px;">Arre Shree, NO toh allowed hi nahi hai 😁💕</div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: Romantic Scenario + Response -->
+    <section id="page-scenario" class="page" aria-label="Romantic Scenario">
+      <div class="scenario">
+        <p><strong>Shree, imagine kro...</strong></p>
+        <p>Hamdono ek long drive pe gaye hai... main driving kar raha hoon aur tum side seat par ho. Tumhara haath gear box par hai aur main ussi haath ko pakad ke gear shift karu. Waqt hai 2 AM aur gaana baj raha hai <em>Tere Liye</em>. Batao tumhe kaisa feel hoga?</p>
+
+        <form id="responseForm" autocomplete="off">
+          <textarea id="response" name="response" maxlength="200" placeholder="Tumhara feel likho..." required></textarea>
+          <div class="submit-row">
+            <button type="submit" id="submitBtn" class="cta">Send responce to Arijeet</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- PAGE 5: Final Screen -->
+    <section id="page-final" class="page final" aria-label="Final Message">
+      <h2>Thanks My Pretty Little babyyy 💗😘💕</h2>
+      <p id="finalMessage">Remember you are mine and you will be mine forever.. Baki sab gye bhaad ma ... yaad ha na maine kya bola tha kal... wish krna is formality but tumhe mehsoos krwana is my speciality 😉😘</p>
+      <p style="font-weight:600; margin-top:8px;">Byeeeee</p>
+    </section>
+
+  </div>
+
+  <script>
+    // Pages
+    const pageWish = document.getElementById('page-wish');
+    const pageLoading = document.getElementById('page-loading');
+    const pageQuestions = document.getElementById('page-questions');
+    const pageScenario = document.getElementById('page-scenario');
+    const pageFinal = document.getElementById('page-final');
+
+    // Start button
+    const startBtn = document.getElementById('startBtn');
+
+    // Loading bar
+    const progressBar = document.getElementById('progressBar');
+
+    // Questions data
+    const questions = [
+      { text: "Tum meri candle ho… kya main tumhara flame ban jaun, hamesha tumhe glow karne ke liye?", icon: "" },
+      { text: "Shree, tu meri charger ho… kya main tumhara phone ban jaun, hamesha tumse connected?", icon: "" },
+      { text: "Shree, tum meri lock ho… kya mai tumhara key ban jau 😁 (pro tip: yeh baat lock aur key ki nahi thi 😉😁)", icon: "" },
+      { text: "Shree, tu meri playlist ho… kya main tumhara favorite song ban jaun jo repeat pe chale?", icon: "" }
+    ];
+    let qIndex = 0;
+
+    // Question elements
+    const questionText = document.getElementById('questionText');
+    const qIcon = document.getElementById('qIcon');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const tryMsg = document.getElementById('tryMsg');
+
+    // Formspree endpoint
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/maqdykok";
+
+    // Show a page and hide others
+    function showPage(page) {
+      [pageWish, pageLoading, pageQuestions, pageScenario, pageFinal].forEach(p => p.classList.remove('active'));
+      page.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Start flow
+    startBtn.addEventListener('click', () => {
+      // small animation: pulse then go to loading
+      startBtn.disabled = true;
+      startBtn.style.transform = 'scale(0.98)';
+      setTimeout(() => {
+        showPage(pageLoading);
+        runLoader().then(() => {
+          startQuestions();
+        });
+      }, 220);
+    });
+
+    // Loader animation (3.5s)
+    function runLoader() {
+      return new Promise(resolve => {
+        progressBar.style.width = '0%';
+        const total = 3500; // ms
+        const step = 50;
+        let elapsed = 0;
+        const interval = setInterval(() => {
+          elapsed += step;
+          const pct = Math.min(100, Math.round((elapsed / total) * 100));
+          progressBar.style.width = pct + '%';
+          if (elapsed >= total) {
+            clearInterval(interval);
+            setTimeout(() => {
+              resolve();
+            }, 300);
+          }
+        }, step);
+      });
+    }
+
+    // Start questions
+    function startQuestions() {
+      qIndex = 0;
+      showPage(pageQuestions);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[qIndex];
+      questionText.textContent = q.text;
+      // If you want icons per question, set q.icon to a filename and show qIcon
+      if (q.icon) {
+        qIcon.src = q.icon;
+        qIcon.style.display = 'block';
+      } else {
+        qIcon.style.display = 'none';
+      }
+      tryMsg.style.opacity = 0;
+      // Reset NO button position
+      noBtn.style.transform = '';
+      noBtn.style.left = '';
+      noBtn.style.top = '';
+      noBtn.style.position = 'relative';
+    }
+
+    // YES click -> next question or scenario
+    yesBtn.addEventListener('click', () => {
+      qIndex++;
+      if (qIndex < questions.length) {
+        // small transition
+        questionText.style.opacity = 0;
+        setTimeout(() => {
+          renderQuestion();
+          questionText.style.opacity = 1;
+        }, 220);
+      } else {
+        // move to scenario
+        showPage(pageScenario);
+      }
+    });
+
+    // NO button "runs away" behavior
+    let noAttempts = 0;
+    noBtn.addEventListener('mouseenter', () => {
+      // On hover, move the NO button to a random position within the answers container
+      const answers = document.querySelector('.answers');
+      const rect = answers.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      // compute random offsets but keep button visible
+      const maxX = Math.max(0, rect.width - btnRect.width - 8);
+      const maxY = Math.max(0, rect.height - btnRect.height - 8);
+
+      const randX = Math.floor(Math.random() * (maxX + 1)) - (btnRect.left - rect.left);
+      const randY = Math.floor(Math.random() * (maxY + 1)) - (btnRect.top - rect.top);
+
+      // apply transform for playful movement
+      const tx = (Math.random() > 0.5 ? 1 : -1) * (80 + Math.random() * 120);
+      const ty = (Math.random() > 0.5 ? 1 : -1) * (6 + Math.random() * 18);
+
+      noBtn.style.transition = 'transform 0.35s cubic-bezier(.2,.9,.2,1)';
+      noBtn.style.transform = `translate(${tx}px, ${ty}px) rotate(${(Math.random()*20-10)}deg)`;
+      noAttempts++;
+      // show cheeky message briefly
+      tryMsg.style.opacity = 1;
+      setTimeout(() => tryMsg.style.opacity = 0, 1400);
+
+      // After a few attempts, make NO even more playful (blink, shrink)
+      if (noAttempts > 4) {
+        noBtn.style.transition = 'transform 0.25s ease, opacity 0.25s ease';
+        noBtn.style.opacity = 0.12 + Math.random() * 0.6;
+        setTimeout(() => { noBtn.style.opacity = 1; }, 700);
+      }
+    });
+
+    // Also prevent click on NO (so it can't be chosen)
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      // small shake
+      noBtn.animate([
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(-8px)' },
+        { transform: 'translateX(8px)' },
+        { transform: 'translateX(0)' }
+      ], { duration: 420, easing: 'ease-in-out' });
+      tryMsg.style.opacity = 1;
+      setTimeout(() => tryMsg.style.opacity = 0, 1200);
+    });
+
+    // Form submission: send to Formspree via fetch, show popup, then redirect to final screen
+    const responseForm = document.getElementById('responseForm');
+    const responseField = document.getElementById('response');
+    const submitBtn = document.getElementById('submitBtn');
+
+    responseForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = responseField.value.trim();
+      if (!text) {
+        responseField.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+
+      // Prepare form data
+      const formData = new FormData();
+      formData.append('response', text);
+
+      try {
+        // POST to Formspree endpoint
+        const res = await fetch(FORMSPREE_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json'
+          },
+          body: formData
+        });
+
+        // Show confirmation popup
+        alert("Your message is delivered to aaravarijeet@gmail.com 💌");
+
+        // Show final page with the custom message
+        showPage(pageFinal);
+
+      } catch (err) {
+        // If something goes wrong, still show a friendly message and allow retry
+        alert("There was a glitch sending your message. Please try again.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send responce to Arijeet';
+      }
+    });
+
+    // Accessibility: allow Enter on YES button
+    yesBtn.addEventListener('keyup', (e) => { if (e.key === 'Enter') yesBtn.click(); });
+    noBtn.addEventListener('keyup', (e) => { if (e.key === 'Enter') noBtn.click(); });
+
+    // Small entrance animation for the opening page
+    (function entrance() {
+      const title = document.getElementById('wishTitle');
+      title.style.opacity = 0;
+      title.style.transform = 'translateY(-8px)';
+      setTimeout(() => {
+        title.style.transition = 'all 600ms cubic-bezier(.2,.9,.2,1)';
+        title.style.opacity = 1;
+        title.style.transform = 'translateY(0)';
+      }, 120);
+    })();
+
+    // If you want to prefill icons for questions, you can set questions[i].icon = 'filename.jpg'
+    // Example: questions[0].icon = 'candle.png';
+  </script>
+</body>
+</html>
